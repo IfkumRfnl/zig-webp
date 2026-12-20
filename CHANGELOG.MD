@@ -15,11 +15,13 @@ still change in any release. See `src/root.zig` for the Tier-1 list.
   `@splat`, enum reflection uses `field_names`, and enum conversions use
   `@backingInt`/`@fromBackingInt`. CI and `minimum_zig_version` now pin
   0.17.1.
+- Coverage-guided `zig build test --fuzz` compiles and runs again on Zig
+  0.17.1; the Zig 0.16.0 test-runner instrumentation bug is gone.
 
 ### Removed
 
-- Removed the advisory weekly Zig-master canary workflow. Stable Zig 0.16.0
-  CI remains unchanged.
+- Removed the advisory weekly Zig-master canary workflow. CI now pins stable
+  Zig 0.17.1.
 
 ### Performance
 

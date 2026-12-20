@@ -1036,9 +1036,9 @@ first parameter (e.g. `decodeStaticIo(io, gpa, bytes, options)`,
 field `worker_count_max: u8 = 1` (1 = scalar path; ignored by the non-Io
 entry points). The application constructs, owns, and deinitializes the
 provider (typically `std.Io.Threaded`); the library never constructs,
-caches, or hides one. Zig 0.16's own guidance: "the application is
+caches, or hides one. Zig 0.17's own guidance: "the application is
 responsible for choosing the `Io` implementation and library code should
-accept an `Io` parameter" (`std/Io/Threaded.zig:1695-1704`). Existing
+accept an `Io` parameter" (`std/Io/Threaded.zig:1742-1744`). Existing
 entry points keep their exact signatures and single-threaded semantics.
 Tier: the new surface lands **Tier 2** and is promoted to Tier 1 only
 after the first implementation slice survives its gates. Tier-1 rule
