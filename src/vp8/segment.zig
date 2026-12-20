@@ -110,7 +110,7 @@ pub fn analyze(
         return disabled;
     }
 
-    var quantizer_deltas = [_]i8{0} ** segment_count;
+    var quantizer_deltas = @as([segment_count]i8, @splat(0));
     var any_nonzero = false;
     for (0..used) |s| {
         // delta_index runs +dquant_spread at the flattest center down to
@@ -132,7 +132,7 @@ pub fn analyze(
         return disabled;
     }
 
-    var counts = [_]u32{0} ** segment_count;
+    var counts = @as([segment_count]u32, @splat(0));
     for (segment_ids) |id| counts[id] += 1;
 
     var segmentation = frame_header.Segmentation.disabled;
@@ -199,8 +199,8 @@ fn assignSegments(
 
     var iter: usize = 0;
     while (iter < max_iterations) : (iter += 1) {
-        var sums = [_]i64{0} ** segment_count;
-        var counts = [_]u64{0} ** segment_count;
+        var sums = @as([segment_count]i64, @splat(0));
+        var counts = @as([segment_count]u64, @splat(0));
         for (complexity) |c| {
             const k = nearestCenter(centers[0..num], c);
             sums[k] += c;
@@ -220,7 +220,7 @@ fn assignSegments(
     // Compact to the distinct non-empty centers, sorted ascending, so segment 0
     // is always the flattest. Distinct clusters can converge to one value; dedup
     // keeps each surviving segment the unique nearest for its own center.
-    var final_counts = [_]u64{0} ** segment_count;
+    var final_counts = @as([segment_count]u64, @splat(0));
     for (complexity) |c| final_counts[nearestCenter(centers[0..num], c)] += 1;
 
     var live: [segment_count]i64 = undefined;

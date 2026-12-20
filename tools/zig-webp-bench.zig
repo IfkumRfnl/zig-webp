@@ -625,7 +625,7 @@ pub fn main(init: std.process.Init) !void {
 
     // Debug builds are instrumented and several times slower; their timings are
     // not comparable to the committed ReleaseFast baseline, so warn loudly.
-    if (builtin.mode == .Debug) {
+    if (builtin.mode == .debug) {
         try ctx.writeStderr("bench: warning: built in Debug; rebuild with `-Doptimize=ReleaseFast` for meaningful timings.\n");
     }
 

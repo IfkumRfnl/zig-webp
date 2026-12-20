@@ -4,7 +4,7 @@ Status log for the roadmap in `PLAN.MD`. `PLAN.MD` stays forward-looking
 (scope, ordering, acceptance gates); completed scope, dated oracle results,
 and the current position are recorded here.
 
-Last updated: 2026-09-08
+Last updated: 2026-09-12
 
 ## Current Position
 
@@ -62,7 +62,7 @@ mutation exploration are all merged. A review follow-up also closed real
 allocation-budget enforcement gaps in VP8 lossy frame reconstruction and
 VP8L-compressed `ALPH` decode. Coverage-guided `zig build test --fuzz` remains
 blocked by the Zig 0.16.0 test-runner instrumentation bug. The weekly Zig
-master canary was removed on 2026-09-12; CI targets supported Zig 0.16.0.
+master canary was removed on 2026-09-12; CI targets supported Zig 0.17.1.
 
 Step 12's remaining stabilization work is done. A 2026-07-08 audit of the
 Tier-1 surface walked all 16 stable entry points and every contract-listed
@@ -90,7 +90,7 @@ implementation acceptance gates). No threading code ships yet.
 ## Cross-Cutting Practices
 
 CI runs on every pull request and push to main
-(`.github/workflows/ci.yml`) as four jobs on Zig 0.16.0: `test`
+(`.github/workflows/ci.yml`) as four jobs on Zig 0.17.1: `test`
 (ubuntu-latest: `zig fmt --check .`, `zig build check`, `zig build test`),
 `big-endian` (ubuntu-latest:
 `zig build test -Dtest-shards=4 -Dtarget=powerpc64-linux

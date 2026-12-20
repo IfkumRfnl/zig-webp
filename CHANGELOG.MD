@@ -8,6 +8,14 @@ still change in any release. See `src/root.zig` for the Tier-1 list.
 
 ## [Unreleased]
 
+### Changed
+
+- Updated the toolchain target to Zig 0.17.1: build steps use
+  `Step.Run.addPassthruArgs` and `Build.pathList`, array repeats use
+  `@splat`, enum reflection uses `field_names`, and enum conversions use
+  `@backingInt`/`@fromBackingInt`. CI and `minimum_zig_version` now pin
+  0.17.1.
+
 ### Removed
 
 - Removed the advisory weekly Zig-master canary workflow. Stable Zig 0.16.0

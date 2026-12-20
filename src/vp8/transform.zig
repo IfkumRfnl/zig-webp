@@ -317,12 +317,12 @@ test "inverse WHT broadcasts rounded DC-only blocks" {
     coefficients[0] = 64;
     var out: [coefficient_count]i16 = undefined;
     inverseWalshHadamard(&coefficients, &out);
-    try std.testing.expectEqual([_]i16{8} ** 16, out); // (64+3)>>3 = 8.
+    try std.testing.expectEqual(@as([16]i16, @splat(8)), out); // (64+3)>>3 = 8.
 
     // (-9+3)>>3 = -1 under the arithmetic shift, 0 under truncation.
     coefficients[0] = -9;
     inverseWalshHadamard(&coefficients, &out);
-    try std.testing.expectEqual([_]i16{-1} ** 16, out);
+    try std.testing.expectEqual(@as([16]i16, @splat(-1)), out);
 }
 
 test "inverse WHT transforms mixed blocks with the (0,3)/(1,2) pairing" {

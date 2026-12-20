@@ -7,7 +7,7 @@
 //! `Environ.getPosix`), matching this runner's Linux/QEMU purpose for the
 //! big-endian CI job — not a general Windows/non-POSIX harness.
 //!
-//! Behavior mirrors the terminal path of Zig 0.16.0's default test runner
+//! Behavior mirrors the terminal path of Zig 0.17.1's default test runner
 //! (`lib/compiler/test_runner.zig`, `mainTerminal`): per-test testing
 //! allocator and io instance, leak accounting, `error.SkipZigTest`
 //! handling, error-log counting, and a nonzero exit code on any failure,
@@ -44,14 +44,17 @@ pub fn main(init: std.process.Init.Minimal) void {
         if (i % shard_count != shard_index) continue;
         ran += 1;
 
-        testing.allocator_instance = .{};
+        testing.allocator_instance = .init(std.heap.page_allocator, .{
+            .canary = 0xc3a701ba,
+            .check_write_after_free = true,
+        });
         testing.io_instance = .init(testing.allocator, .{
             .argv0 = .init(init.args),
             .environ = init.environ,
         });
         defer {
             testing.io_instance.deinit();
-            if (testing.allocator_instance.deinit() == .leak) {
+            if (testing.allocator_instance.deinit() != 0) {
                 leaks += 1;
                 std.debug.print("LEAK: {s}\n", .{test_fn.name});
             }
@@ -109,10 +112,10 @@ pub fn log(
     comptime format: []const u8,
     args: anytype,
 ) void {
-    if (@intFromEnum(message_level) <= @intFromEnum(std.log.Level.err)) {
+    if (@backingInt(message_level) <= @backingInt(std.log.Level.err)) {
         log_err_count +|= 1;
     }
-    if (@intFromEnum(message_level) <= @intFromEnum(testing.log_level)) {
+    if (@backingInt(message_level) <= @backingInt(testing.log_level)) {
         std.debug.print(
             "[" ++ @tagName(scope) ++ "] (" ++ @tagName(message_level) ++ "): " ++ format ++ "\n",
             args,

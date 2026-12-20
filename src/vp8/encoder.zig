@@ -565,7 +565,7 @@ fn gatherFullBlockNeighbors(
 
 fn lumaToChromaMode(mode: modes.LumaMode) modes.ChromaMode {
     assert(mode != .subblocks);
-    return @enumFromInt(@intFromEnum(mode));
+    return @fromBackingInt(@intCast(@backingInt(mode)));
 }
 
 fn selectLuma(
@@ -630,7 +630,7 @@ fn selectLuma(
             &luma_levels,
             &y2_levels,
         );
-        rd.rate += modes.treeCost(&modes.kf_luma_mode_tree, &modes.kf_luma_mode_probabilities, @intFromEnum(mode));
+        rd.rate += modes.treeCost(&modes.kf_luma_mode_tree, &modes.kf_luma_mode_probabilities, @backingInt(mode));
         const cost = rd.cost(lambda);
         if (cost < best_cost) {
             best_cost = cost;
@@ -733,7 +733,7 @@ fn evaluateBpred(
     var total_rate: u32 = modes.treeCost(
         &modes.kf_luma_mode_tree,
         &modes.kf_luma_mode_probabilities,
-        @intFromEnum(modes.LumaMode.subblocks),
+        @backingInt(modes.LumaMode.subblocks),
     );
 
     for (0..modes.subblock_count) |idx| {
@@ -756,7 +756,7 @@ fn evaluateBpred(
         var best_rate: u32 = 0;
 
         for (0..modes.subblock_mode_count) |m| {
-            const submode: modes.SubblockMode = @enumFromInt(m);
+            const submode: modes.SubblockMode = @fromBackingInt(@intCast(m));
             var pred: [coeff_count]u8 = undefined;
             prediction.predictSubblock(submode, &neighbors, &pred, 4);
 
@@ -862,8 +862,8 @@ fn bpredSubmodeCost(
     submode: modes.SubblockMode,
 ) u32 {
     const probabilities =
-        &modes.kf_subblock_mode_probabilities[@intFromEnum(above_mode)][@intFromEnum(left_mode)];
-    return modes.treeCost(&modes.subblock_mode_tree, probabilities, @intFromEnum(submode));
+        &modes.kf_subblock_mode_probabilities[@backingInt(above_mode)][@backingInt(left_mode)];
+    return modes.treeCost(&modes.subblock_mode_tree, probabilities, @backingInt(submode));
 }
 
 fn gatherSubblockNeighbors(

@@ -1571,7 +1571,7 @@ test "VP8L inverse color table reconstruction accumulates channel deltas" {
 }
 
 test "VP8L inverse color indexing expands direct green-channel indices" {
-    var color_table = [_]pixel.Pixel{pixel.fromChannels(0, 0, 0, 0)} ** 17;
+    var color_table = @as([17]pixel.Pixel, @splat(pixel.fromChannels(0, 0, 0, 0)));
     color_table[0] = pixel.fromChannels(1, 10, 0, 0);
     color_table[16] = pixel.fromChannels(2, 20, 0, 0);
     var pixels = [_]pixel.Pixel{

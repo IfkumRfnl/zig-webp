@@ -50,7 +50,7 @@ is implemented).
 
 ## Toolchain Policy
 
-The package pins `minimum_zig_version` (currently 0.16.0) in `build.zig.zon`
+The package pins `minimum_zig_version` (currently 0.17.1) in `build.zig.zon`
 and tracks the latest stable Zig release. Compiler upgrades land as dedicated
 commits that pass `zig build test` plus a full local corpus run, so toolchain
 churn never mixes with codec changes. Zig is the project's one moving

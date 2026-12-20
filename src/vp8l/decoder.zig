@@ -570,7 +570,7 @@ test "VP8L decoder applies subtract-green inverse transform" {
 
     var writer = bit_writer.BitWriter.init(payload[header.byte_count..]);
     try writer.writeBit(1);
-    try writer.writeBits(@intFromEnum(transform.Kind.subtract_green), 2);
+    try writer.writeBits(@backingInt(transform.Kind.subtract_green), 2);
     try writer.writeBit(0);
     try writer.writeBit(0);
     try writer.writeBit(0);
@@ -592,7 +592,7 @@ test "VP8L decoder applies color inverse transform data" {
 
     var writer = bit_writer.BitWriter.init(payload[header.byte_count..]);
     try writer.writeBit(1);
-    try writer.writeBits(@intFromEnum(transform.Kind.color), 2);
+    try writer.writeBits(@backingInt(transform.Kind.color), 2);
     try writer.writeBits(0, 3);
 
     try writer.writeBit(0);
@@ -620,7 +620,7 @@ test "VP8L decoder applies predictor inverse transform data" {
 
     var writer = bit_writer.BitWriter.init(payload[header.byte_count..]);
     try writer.writeBit(1);
-    try writer.writeBits(@intFromEnum(transform.Kind.predictor), 2);
+    try writer.writeBits(@backingInt(transform.Kind.predictor), 2);
     try writer.writeBits(0, 3);
 
     try writer.writeBit(0);
@@ -653,14 +653,14 @@ test "VP8L decoder applies color-indexing with reduced-dimension predictor data"
 
     var writer = bit_writer.BitWriter.init(payload[header.byte_count..]);
     try writer.writeBit(1);
-    try writer.writeBits(@intFromEnum(transform.Kind.color_indexing), 2);
+    try writer.writeBits(@backingInt(transform.Kind.color_indexing), 2);
     try writer.writeBits(3, 8);
 
     try writer.writeBit(0);
     try writeConstantPrefixCodeGroup(&writer, 0, 10, 0, 0);
 
     try writer.writeBit(1);
-    try writer.writeBits(@intFromEnum(transform.Kind.predictor), 2);
+    try writer.writeBits(@backingInt(transform.Kind.predictor), 2);
     try writer.writeBits(0, 3);
 
     try writer.writeBit(0);
@@ -692,7 +692,7 @@ test "VP8L decoder requires storage for color transform data" {
 
     var writer = bit_writer.BitWriter.init(payload[header.byte_count..]);
     try writer.writeBit(1);
-    try writer.writeBits(@intFromEnum(transform.Kind.color), 2);
+    try writer.writeBits(@backingInt(transform.Kind.color), 2);
     try writer.writeBits(0, 3);
     const image_data_bytes = try writer.finish();
     const payload_len = header.byte_count + image_data_bytes.len;
@@ -711,7 +711,7 @@ test "VP8L decoder requires storage for color-indexing transform data" {
 
     var writer = bit_writer.BitWriter.init(payload[header.byte_count..]);
     try writer.writeBit(1);
-    try writer.writeBits(@intFromEnum(transform.Kind.color_indexing), 2);
+    try writer.writeBits(@backingInt(transform.Kind.color_indexing), 2);
     try writer.writeBits(0, 8);
     const image_data_bytes = try writer.finish();
     const payload_len = header.byte_count + image_data_bytes.len;

@@ -1,6 +1,6 @@
 # AGENTS.MD
 
-- Target Zig 0.16.0. Run `zig version` before broad API changes.
+- Target Zig 0.17.1. Run `zig version` before broad API changes.
 - Preserve the zero-dependency policy. Do not add C, system libraries, vendored
   codecs, or package dependencies.
 - External codec tools and cloned reference repositories may be used for local

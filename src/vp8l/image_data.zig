@@ -75,7 +75,7 @@ pub const PrefixCodeGroup = struct {
 };
 
 pub const PrefixCodeGroupBuffers = struct {
-    code_lengths: [huffman.green_alphabet_size_max]u8 = .{0} ** huffman.green_alphabet_size_max,
+    code_lengths: [huffman.green_alphabet_size_max]u8 = @splat(0),
     code_length_entries: [huffman.CodeLengthTable.entry_count_limit]huffman.Entry = undefined,
     green_entries: [huffman.SymbolTable.entry_count_limit]huffman.Entry = undefined,
     red_entries: [huffman.SymbolTable.entry_count_limit]huffman.Entry = undefined,
@@ -329,7 +329,7 @@ fn readNormalCodeLengths(
     assert(code_lengths.len == alphabet_size);
 
     var code_length_code_lengths: [huffman.code_length_code_count]u8 =
-        .{0} ** huffman.code_length_code_count;
+        @splat(0);
     const code_length_count = @as(usize, 4) + try reader.readBits(4);
     assert(code_length_count >= 4);
     assert(code_length_count <= huffman.code_length_code_count);

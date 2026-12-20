@@ -69,7 +69,7 @@ pub const ListReader = struct {
 
         if (self.count == transform_count_max) return error.InvalidVP8LTransform;
 
-        const kind: Kind = @enumFromInt(@as(u2, @intCast(try reader.readBits(2))));
+        const kind: Kind = @fromBackingInt(@intCast(@as(u2, @intCast(try reader.readBits(2)))));
         const mask = kindMask(kind);
         if ((self.seen_mask & mask) != 0) return error.InvalidVP8LTransform;
 
@@ -178,12 +178,12 @@ fn divRoundUp(numerator: u32, denominator: u32) u32 {
 }
 
 fn kindMask(kind: Kind) u4 {
-    return @as(u4, 1) << @as(u2, @intFromEnum(kind));
+    return @as(u4, 1) << @as(u2, @backingInt(kind));
 }
 
 fn writeTransformKind(writer: *bit_writer.BitWriter, kind: Kind) errors.Error!void {
     try writer.writeBit(1);
-    try writer.writeBits(@intFromEnum(kind), 2);
+    try writer.writeBits(@backingInt(kind), 2);
 }
 
 test "VP8L transform list accepts an empty transform sequence" {

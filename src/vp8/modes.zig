@@ -71,9 +71,9 @@ pub const SubblockMode = enum(u8) {
 };
 
 comptime {
-    assert(@typeInfo(LumaMode).@"enum".fields.len == luma_mode_count);
-    assert(@typeInfo(ChromaMode).@"enum".fields.len == chroma_mode_count);
-    assert(@typeInfo(SubblockMode).@"enum".fields.len == subblock_mode_count);
+    assert(@typeInfo(LumaMode).@"enum".field_names.len == luma_mode_count);
+    assert(@typeInfo(ChromaMode).@"enum".field_names.len == chroma_mode_count);
+    assert(@typeInfo(SubblockMode).@"enum".field_names.len == subblock_mode_count);
 }
 
 // Tree leaves are negated enum values; the explicit `= N` enum declarations
@@ -345,9 +345,9 @@ fn parseMacroblock(
     else
         false;
 
-    macroblock.luma_mode = @enumFromInt(
+    macroblock.luma_mode = @fromBackingInt(@intCast(
         try reader.readTree(&kf_luma_mode_tree, &kf_luma_mode_probabilities),
-    );
+    ));
     if (macroblock.luma_mode == .subblocks) {
         try parseSubblockModes(reader, above_modes, left_modes, &macroblock.subblock_modes);
     } else {
@@ -357,9 +357,9 @@ fn parseMacroblock(
         left_modes.* = @splat(derived);
     }
 
-    macroblock.chroma_mode = @enumFromInt(
+    macroblock.chroma_mode = @fromBackingInt(@intCast(
         try reader.readTree(&chroma_mode_tree, &kf_chroma_mode_probabilities),
-    );
+    ));
 }
 
 fn parseSubblockModes(
@@ -373,10 +373,10 @@ fn parseSubblockModes(
         for (0..subblocks_per_edge) |sub_x| {
             const above = above_modes[sub_x];
             const probabilities =
-                &kf_subblock_mode_probabilities[@intFromEnum(above)][@intFromEnum(left)];
-            const mode: SubblockMode = @enumFromInt(
+                &kf_subblock_mode_probabilities[@backingInt(above)][@backingInt(left)];
+            const mode: SubblockMode = @fromBackingInt(@intCast(
                 try reader.readTree(&subblock_mode_tree, probabilities),
-            );
+            ));
 
             subblock_modes[sub_y * subblocks_per_edge + sub_x] = mode;
             // This entry is the above-context for the subblock one row down,
@@ -553,22 +553,22 @@ pub fn encodeKeyFrameModes(
                 writer,
                 &kf_luma_mode_tree,
                 &kf_luma_mode_probabilities,
-                @intFromEnum(macroblock.luma_mode),
+                @backingInt(macroblock.luma_mode),
             );
             if (macroblock.luma_mode == .subblocks) {
                 for (0..subblocks_per_edge) |sub_y| {
                     var left = left_modes[sub_y];
                     for (0..subblocks_per_edge) |sub_x| {
                         const mode = macroblock.subblock_modes[sub_y * subblocks_per_edge + sub_x];
-                        const above_index = @intFromEnum(above[sub_x]);
-                        const left_index = @intFromEnum(left);
+                        const above_index = @backingInt(above[sub_x]);
+                        const left_index = @backingInt(left);
                         const probabilities =
                             &kf_subblock_mode_probabilities[above_index][left_index];
                         try writeTreeValue(
                             writer,
                             &subblock_mode_tree,
                             probabilities,
-                            @intFromEnum(mode),
+                            @backingInt(mode),
                         );
                         above[sub_x] = mode;
                         left = mode;
@@ -585,7 +585,7 @@ pub fn encodeKeyFrameModes(
                 writer,
                 &chroma_mode_tree,
                 &kf_chroma_mode_probabilities,
-                @intFromEnum(macroblock.chroma_mode),
+                @backingInt(macroblock.chroma_mode),
             );
         }
     }
@@ -607,13 +607,13 @@ test "derives subblock contexts from 16x16 luma modes" {
         &writer,
         &kf_luma_mode_tree,
         &kf_luma_mode_probabilities,
-        @intFromEnum(LumaMode.vertical),
+        @backingInt(LumaMode.vertical),
     );
     try writeTreeValue(
         &writer,
         &chroma_mode_tree,
         &kf_chroma_mode_probabilities,
-        @intFromEnum(ChromaMode.dc),
+        @backingInt(ChromaMode.dc),
     );
 
     // MB1: B_PRED. Off-frame above contexts are dc; the left contexts start
@@ -622,11 +622,11 @@ test "derives subblock contexts from 16x16 luma modes" {
         &writer,
         &kf_luma_mode_tree,
         &kf_luma_mode_probabilities,
-        @intFromEnum(LumaMode.subblocks),
+        @backingInt(LumaMode.subblocks),
     );
-    const dc = @intFromEnum(SubblockMode.dc);
-    const vertical = @intFromEnum(SubblockMode.vertical);
-    const horizontal_up = @intFromEnum(SubblockMode.horizontal_up);
+    const dc = @backingInt(SubblockMode.dc);
+    const vertical = @backingInt(SubblockMode.vertical);
+    const horizontal_up = @backingInt(SubblockMode.horizontal_up);
     for (0..subblocks_per_edge) |sub_y| {
         for (0..subblocks_per_edge) |sub_x| {
             const above = if (sub_y == 0) dc else horizontal_up;
@@ -646,7 +646,7 @@ test "derives subblock contexts from 16x16 luma modes" {
         &writer,
         &chroma_mode_tree,
         &kf_chroma_mode_probabilities,
-        @intFromEnum(ChromaMode.true_motion),
+        @backingInt(ChromaMode.true_motion),
     );
 
     const encoded = try writer.finish();
@@ -792,17 +792,17 @@ test "fuzz VP8 macroblock prediction record parsing" {
     // header, so coverage starts from the deepest happy path.
     var seed_macroblocks: [fuzz_macroblock_count]Macroblock = undefined;
     for (&seed_macroblocks, 0..) |*macroblock, index| {
-        const luma_mode: LumaMode = @enumFromInt(index % luma_mode_count);
+        const luma_mode: LumaMode = @fromBackingInt(@intCast(index % luma_mode_count));
         macroblock.* = .{
             .segment_id = @intCast(index % segment_count),
             .skip = index % 2 == 0,
             .luma_mode = luma_mode,
-            .chroma_mode = @enumFromInt(index % chroma_mode_count),
+            .chroma_mode = @fromBackingInt(@intCast(index % chroma_mode_count)),
             .subblock_modes = undefined,
         };
         if (luma_mode == .subblocks) {
             for (&macroblock.subblock_modes, 0..) |*mode, sub_index| {
-                mode.* = @enumFromInt((index + sub_index) % subblock_mode_count);
+                mode.* = @fromBackingInt(@intCast((index + sub_index) % subblock_mode_count));
             }
         } else {
             macroblock.subblock_modes = @splat(derivedSubblockMode(luma_mode));

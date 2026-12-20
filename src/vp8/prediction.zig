@@ -392,15 +392,15 @@ test "subblock prediction honors the synthetic border identities" {
     };
     var out: [16]u8 = undefined;
     predictSubblock(.vertical, &top_row, &out, 4);
-    try std.testing.expectEqual([_]u8{border_above} ** 16, out);
+    try std.testing.expectEqual(@as([16]u8, @splat(border_above)), out);
 
     // B_DC of subblock 0 at macroblock (0,0): (4*127 + 4*129 + 4) >> 3 = 128.
     predictSubblock(.dc, &top_row, &out, 4);
-    try std.testing.expectEqual([_]u8{128} ** 16, out);
+    try std.testing.expectEqual(@as([16]u8, @splat(128)), out);
 
     // TM at macroblock (0,0): clamp(129 + 127 - 127) = 129 everywhere.
     predictSubblock(.true_motion, &top_row, &out, 4);
-    try std.testing.expectEqual([_]u8{border_left} ** 16, out);
+    try std.testing.expectEqual(@as([16]u8, @splat(border_left)), out);
 }
 
 test "subblock true-motion clamps both directions" {
@@ -431,7 +431,7 @@ test "predicts full blocks with DC edge variants" {
         .has_above = true,
         .has_left = true,
     }, &out, 16);
-    try std.testing.expectEqual([_]u8{75} ** 256, out);
+    try std.testing.expectEqual(@as([256]u8, @splat(75)), out);
 
     // No above: (16*50 + 8) >> 4 = 50.
     predictFullBlock(16, .dc, &above16, &left16, 99, .{
@@ -463,7 +463,7 @@ test "predicts full blocks with DC edge variants" {
         .has_above = true,
         .has_left = true,
     }, &out8, 8);
-    try std.testing.expectEqual([_]u8{16} ** 64, out8);
+    try std.testing.expectEqual(@as([64]u8, @splat(16)), out8);
 }
 
 test "predicts full vertical, horizontal, and true-motion blocks" {
@@ -484,7 +484,7 @@ test "predicts full vertical, horizontal, and true-motion blocks" {
         .has_left = true,
     }, &out, 8);
     for (0..8) |row| {
-        try std.testing.expectEqual([_]u8{left[row]} ** 8, out[row * 8 ..][0..8].*);
+        try std.testing.expectEqual(@as([8]u8, @splat(left[row])), out[row * 8 ..][0..8].*);
     }
 
     predictFullBlock(8, .true_motion, &above, &left, 4, .{
@@ -504,6 +504,6 @@ test "predicts full vertical, horizontal, and true-motion blocks" {
     }, &out, 8);
     // A = P = 127 -> output equals the left column (degenerates to H).
     for (0..8) |row| {
-        try std.testing.expectEqual([_]u8{real_left[row]} ** 8, out[row * 8 ..][0..8].*);
+        try std.testing.expectEqual(@as([8]u8, @splat(real_left[row])), out[row * 8 ..][0..8].*);
     }
 }
