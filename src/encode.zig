@@ -1320,7 +1320,7 @@ fn renderTargetModeSource(gpa: std.mem.Allocator, width: u32, height: u32) ![]u8
 
 test "encodeStaticLossy rejects target_size and target_psnr set together" {
     const dims = try image.Dimensions.init(2, 2);
-    var pixels = [_]u8{0} ** (2 * 2 * 4);
+    var pixels = @as([(2 * 2 * 4)]u8, @splat(0));
     const buffer = image.Buffer{
         .pixels = &pixels,
         .dimensions = dims,

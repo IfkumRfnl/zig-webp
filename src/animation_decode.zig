@@ -518,7 +518,7 @@ fn buildAnimation(
         container.writeLittleU24(rect_header[6..9], spec.width - 1);
         container.writeLittleU24(rect_header[9..12], spec.height - 1);
         container.writeLittleU24(rect_header[12..15], spec.duration_ms);
-        rect_header[15] = (@as(u8, @intFromEnum(spec.blend)) << 1) | @intFromEnum(spec.dispose);
+        rect_header[15] = (@as(u8, @backingInt(spec.blend)) << 1) | @backingInt(spec.dispose);
         try anmf.appendSlice(gpa, &rect_header);
 
         var vp8l_buffer: [64]u8 = undefined;

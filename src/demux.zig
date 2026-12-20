@@ -569,8 +569,8 @@ fn parseAnimationFrame(
     var frame = animation.Frame{
         .rect = rect,
         .duration_ms = duration_ms,
-        .blend_method = @enumFromInt((flags_byte >> 1) & 1),
-        .dispose_method = @enumFromInt(flags_byte & 1),
+        .blend_method = @fromBackingInt(@intCast((flags_byte >> 1) & 1)),
+        .dispose_method = @fromBackingInt(@intCast(flags_byte & 1)),
     };
 
     var saw_image = false;

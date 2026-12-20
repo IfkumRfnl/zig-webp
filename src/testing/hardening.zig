@@ -94,7 +94,7 @@ fn writeChunk(out: []u8, offset: *usize, comptime tag: []const u8, payload: []co
 
 fn buildVP8XDimensionOverflowFile() [container.riff_header_size + container.chunk_header_size + 10]u8 {
     const side: u32 = 65_536;
-    var vp8x = [_]u8{0} ** 10;
+    var vp8x = @as([10]u8, @splat(0));
     container.writeLittleU24(vp8x[4..7], side - 1);
     container.writeLittleU24(vp8x[7..10], side - 1);
 

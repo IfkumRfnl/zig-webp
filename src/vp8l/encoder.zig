@@ -533,7 +533,7 @@ fn tryBuildPalette(
     // a legitimate pixel value, but index 0 only occupies a slot once a real
     // color is written there. Reuses `color_cache.multiplier` for the hash.
     var palette_lookup: [palette_lookup_len]u16 =
-        [_]u16{palette_lookup_empty} ** palette_lookup_len;
+        @as([palette_lookup_len]u16, @splat(palette_lookup_empty));
     // Collect distinct colors, bailing out past the palette limit. The probe
     // loop is bounded by `palette_lookup_len`; the table can never fill (256
     // entries max in 1024 slots), so an empty slot is always reached.
@@ -964,11 +964,11 @@ const Op = struct {
 /// Per-channel histograms for one Huffman group. The green storage only spans
 /// cache sizes this encoder can select, rather than the format-wide maximum.
 const Histogram = struct {
-    green: [green_alphabet_size_working]u32 = .{0} ** green_alphabet_size_working,
-    red: [literal_alphabet_size]u32 = .{0} ** literal_alphabet_size,
-    blue: [literal_alphabet_size]u32 = .{0} ** literal_alphabet_size,
-    alpha: [literal_alphabet_size]u32 = .{0} ** literal_alphabet_size,
-    distance: [distance_alphabet_size]u32 = .{0} ** distance_alphabet_size,
+    green: [green_alphabet_size_working]u32 = @splat(0),
+    red: [literal_alphabet_size]u32 = @splat(0),
+    blue: [literal_alphabet_size]u32 = @splat(0),
+    alpha: [literal_alphabet_size]u32 = @splat(0),
+    distance: [distance_alphabet_size]u32 = @splat(0),
 
     fn addOp(self: *Histogram, kind: Op.Kind) void {
         switch (kind) {
@@ -1000,8 +1000,8 @@ const Histogram = struct {
 };
 
 const PaletteHistogram = struct {
-    green: [green_base_alphabet_size]u32 = .{0} ** green_base_alphabet_size,
-    distance: [distance_alphabet_size]u32 = .{0} ** distance_alphabet_size,
+    green: [green_base_alphabet_size]u32 = @splat(0),
+    distance: [distance_alphabet_size]u32 = @splat(0),
 
     fn addToken(self: *PaletteHistogram, token: lz77.Token) void {
         switch (token) {
@@ -1084,7 +1084,7 @@ comptime {
 }
 
 const BlockHistogram = struct {
-    green: [green_alphabet_size_working]u16 = .{0} ** green_alphabet_size_working,
+    green: [green_alphabet_size_working]u16 = @splat(0),
 
     fn addOp(self: *BlockHistogram, kind: Op.Kind) void {
         const symbol: usize = switch (kind) {
@@ -1812,11 +1812,11 @@ fn writeEntropyImage(writer: *bit_writer.BitWriter, plan: *const MultiGroupPlan)
     // Histogram the entropy image's channels (green = low byte, red = high
     // byte; blue/alpha are 0; distance unused). The green channel uses the
     // transform-role (no-cache) alphabet the decoder reads.
-    var green_counts: [green_base_alphabet_size]u32 = .{0} ** green_base_alphabet_size;
-    var red_counts: [literal_alphabet_size]u32 = .{0} ** literal_alphabet_size;
-    var blue_counts: [literal_alphabet_size]u32 = .{0} ** literal_alphabet_size;
-    var alpha_counts: [literal_alphabet_size]u32 = .{0} ** literal_alphabet_size;
-    var distance_counts: [distance_alphabet_size]u32 = .{0} ** distance_alphabet_size;
+    var green_counts: [green_base_alphabet_size]u32 = @splat(0);
+    var red_counts: [literal_alphabet_size]u32 = @splat(0);
+    var blue_counts: [literal_alphabet_size]u32 = @splat(0);
+    var alpha_counts: [literal_alphabet_size]u32 = @splat(0);
+    var distance_counts: [distance_alphabet_size]u32 = @splat(0);
     distance_counts[0] = 1;
 
     for (plan.block_groups) |g| {
@@ -1874,7 +1874,7 @@ fn writeTransformRecord(
     try writer.writeBit(1); // a transform is present
     switch (record) {
         .predictor => |predictor| {
-            try writer.writeBits(@intFromEnum(transform.Kind.predictor), 2);
+            try writer.writeBits(@backingInt(transform.Kind.predictor), 2);
             try writeBlockTransformImage(
                 writer,
                 dimensions,
@@ -1882,14 +1882,14 @@ fn writeTransformRecord(
             );
         },
         .color => |color| {
-            try writer.writeBits(@intFromEnum(transform.Kind.color), 2);
+            try writer.writeBits(@backingInt(transform.Kind.color), 2);
             try writeBlockTransformImage(writer, dimensions, color.element.toPixel());
         },
         .subtract_green => {
-            try writer.writeBits(@intFromEnum(transform.Kind.subtract_green), 2);
+            try writer.writeBits(@backingInt(transform.Kind.subtract_green), 2);
         },
         .color_indexing => |color_indexing| {
-            try writer.writeBits(@intFromEnum(transform.Kind.color_indexing), 2);
+            try writer.writeBits(@backingInt(transform.Kind.color_indexing), 2);
             // color_table_size - 1 in 8 bits.
             try writer.writeBits(color_indexing.color_table_size - 1, 8);
             // The palette is a 1 x color_table_size sub-image: encode its
@@ -1932,11 +1932,11 @@ fn writeConstantSubImage(
 ) Error!void {
     assert(count >= 1);
 
-    var green_counts: [green_base_alphabet_size]u32 = .{0} ** green_base_alphabet_size;
-    var red_counts: [literal_alphabet_size]u32 = .{0} ** literal_alphabet_size;
-    var blue_counts: [literal_alphabet_size]u32 = .{0} ** literal_alphabet_size;
-    var alpha_counts: [literal_alphabet_size]u32 = .{0} ** literal_alphabet_size;
-    var distance_counts: [distance_alphabet_size]u32 = .{0} ** distance_alphabet_size;
+    var green_counts: [green_base_alphabet_size]u32 = @splat(0);
+    var red_counts: [literal_alphabet_size]u32 = @splat(0);
+    var blue_counts: [literal_alphabet_size]u32 = @splat(0);
+    var alpha_counts: [literal_alphabet_size]u32 = @splat(0);
+    var distance_counts: [distance_alphabet_size]u32 = @splat(0);
 
     green_counts[pixel.green(value)] = @intCast(count);
     red_counts[pixel.red(value)] = @intCast(count);
@@ -2040,11 +2040,11 @@ fn writeLiteralSubImage(
     assert(pixels.len > 0);
 
     // Build per-channel Huffman codes over just these pixels and emit them.
-    var green_counts: [green_base_alphabet_size]u32 = .{0} ** green_base_alphabet_size;
-    var red_counts: [literal_alphabet_size]u32 = .{0} ** literal_alphabet_size;
-    var blue_counts: [literal_alphabet_size]u32 = .{0} ** literal_alphabet_size;
-    var alpha_counts: [literal_alphabet_size]u32 = .{0} ** literal_alphabet_size;
-    var distance_counts: [distance_alphabet_size]u32 = .{0} ** distance_alphabet_size;
+    var green_counts: [green_base_alphabet_size]u32 = @splat(0);
+    var red_counts: [literal_alphabet_size]u32 = @splat(0);
+    var blue_counts: [literal_alphabet_size]u32 = @splat(0);
+    var alpha_counts: [literal_alphabet_size]u32 = @splat(0);
+    var distance_counts: [distance_alphabet_size]u32 = @splat(0);
     distance_counts[0] = 1;
 
     for (pixels) |value| {
@@ -2190,11 +2190,11 @@ fn writeNormalForm(writer: *bit_writer.BitWriter, lengths: []const u8) Error!voi
     }
 
     // Histogram of code-length-code symbols actually emitted.
-    var cl_counts: [code_length_code_count]u32 = .{0} ** code_length_code_count;
+    var cl_counts: [code_length_code_count]u32 = @splat(0);
     for (ops[0..op_count]) |op| cl_counts[op.symbol] += 1;
 
-    var cl_lengths: [code_length_code_count]u8 = .{0} ** code_length_code_count;
-    var cl_codes: [code_length_code_count]u16 = .{0} ** code_length_code_count;
+    var cl_lengths: [code_length_code_count]u8 = @splat(0);
+    var cl_codes: [code_length_code_count]u16 = @splat(0);
     huffman_writer.buildLimited(
         &cl_counts,
         &cl_lengths,
@@ -2384,7 +2384,7 @@ test "encodes and round-trips a two-color (1-bit packed) palette image" {
 test "one-color palette packs eight source pixels per index pixel" {
     const dims = try image.Dimensions.init(10, 2);
     const color = pixel.fromChannels(37, 11, 22, 33);
-    const pixels = [_]pixel.Pixel{color} ** 20;
+    const pixels = @as([20]pixel.Pixel, @splat(color));
 
     const built_optional = try tryBuildPalette(testing.allocator, dims, &pixels);
     try testing.expect(built_optional != null);
@@ -2580,7 +2580,7 @@ test "encodeAllocKnownAlpha trusts the supplied alpha hint" {
 
 test "encoder rejects a pixel count that disagrees with dimensions" {
     const dims = try image.Dimensions.init(4, 4);
-    const pixels = [_]pixel.Pixel{pixel.fromChannels(0, 0, 0, 0)} ** 4;
+    const pixels = @as([4]pixel.Pixel, @splat(pixel.fromChannels(0, 0, 0, 0)));
     try testing.expectError(error.OutputTooLarge, encodeAlloc(testing.allocator, dims, &pixels));
 }
 

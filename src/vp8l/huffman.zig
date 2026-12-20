@@ -259,7 +259,7 @@ pub fn Table(comptime options: TableOptions) type {
             if (code_lengths.len > alphabet_size_max) return error.InvalidHuffmanTree;
             if (entries_buffer.len < root_entry_count) return error.OutputTooLarge;
 
-            var length_counts: [code_bits_max + 1]u16 = .{0} ** (code_bits_max + 1);
+            var length_counts: [code_bits_max + 1]u16 = @splat(0);
             var populated_symbols: u16 = 0;
             var last_symbol: u16 = 0;
 
@@ -287,7 +287,7 @@ pub fn Table(comptime options: TableOptions) type {
 
             try validateCompleteTree(length_counts[0..]);
 
-            var max_extra_bits_by_root: [root_entry_count]u8 = .{0} ** root_entry_count;
+            var max_extra_bits_by_root: [root_entry_count]u8 = @splat(0);
             var next_codes = buildNextCodes(&length_counts);
             for (code_lengths) |length| {
                 if (length == 0) continue;
@@ -307,7 +307,7 @@ pub fn Table(comptime options: TableOptions) type {
             @memset(entries_buffer[0..root_entry_count], Entry.invalid());
 
             var entry_count = root_entry_count;
-            var subtable_offsets: [root_entry_count]u16 = .{0} ** root_entry_count;
+            var subtable_offsets: [root_entry_count]u16 = @splat(0);
             for (max_extra_bits_by_root, 0..) |extra_bits, root_index| {
                 if (extra_bits == 0) continue;
 
@@ -595,7 +595,7 @@ pub fn Table(comptime options: TableOptions) type {
         }
 
         fn buildNextCodes(length_counts: *const [code_bits_max + 1]u16) [code_bits_max + 1]u32 {
-            var next_codes: [code_bits_max + 1]u32 = .{0} ** (code_bits_max + 1);
+            var next_codes: [code_bits_max + 1]u32 = @splat(0);
             var code: u32 = 0;
 
             var length: usize = 1;
@@ -708,7 +708,7 @@ test "VP8L Huffman Entry constructors classify by root_bits" {
 
 test "VP8L Huffman table decodes a single leaf without consuming bits" {
     var entries: [SymbolTable.entry_count_limit]Entry = undefined;
-    const code_lengths = [_]u8{0} ** 42 ++ [_]u8{1};
+    const code_lengths = @as([42]u8, @splat(0)) ++ [_]u8{1};
     const table = try SymbolTable.build(&entries, &code_lengths);
     try std.testing.expectEqual(@as(usize, 0), table.entriesSlice().len);
 
@@ -914,7 +914,7 @@ test "VP8L Huffman compact Entry keeps distinct absolute subtable offsets" {
     try std.testing.expect(offsets[0] != offsets[1]);
 
     // Every length-9 symbol must decode from a second-level table.
-    var found = [_]bool{false} ** 4;
+    var found = @as([4]bool, @splat(false));
     var pattern: u32 = 0;
     while (pattern < 512) : (pattern += 1) {
         var encoded: [2]u8 = undefined;

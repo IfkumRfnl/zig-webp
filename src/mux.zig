@@ -445,8 +445,8 @@ fn writeAnimationFrameChunk(out: []u8, offset: *usize, frame: FrameImage) void {
     container.writeLittleU24(out[offset.* + 6 ..][0..3], frame.rect.width - 1);
     container.writeLittleU24(out[offset.* + 9 ..][0..3], frame.rect.height - 1);
     container.writeLittleU24(out[offset.* + 12 ..][0..3], frame.duration_ms);
-    out[offset.* + 15] = (@as(u8, @intFromEnum(frame.blend_method)) << 1) |
-        @intFromEnum(frame.dispose_method);
+    out[offset.* + 15] = (@as(u8, @backingInt(frame.blend_method)) << 1) |
+        @backingInt(frame.dispose_method);
     offset.* += animation_frame_header_size;
 
     // ALPH precedes the image bitstream within the frame (lossy frames only).

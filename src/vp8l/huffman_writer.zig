@@ -222,7 +222,7 @@ fn buildLengthLimited(counts: []const u32, lengths: []u8, length_limit: u8) void
     const root = active[0];
 
     // Derive per-symbol depths by walking the tree.
-    var depths: [symbol_count_max]u8 = .{0} ** symbol_count_max;
+    var depths: [symbol_count_max]u8 = @splat(0);
     assignDepths(&nodes, &depths, root);
 
     // Map leaf depths back to per-symbol lengths, limiting to the depth cap.
@@ -363,7 +363,7 @@ fn assignCodes(lengths: []const u8, codes: []u16) void {
     // length-0 (unused) symbols, so neither may this writer: counting them in
     // `length_counts[0]` would shift the canonical codes and desynchronize the
     // two sides for any code with mixed lengths.
-    var length_counts: [max_code_bits + 1]u16 = .{0} ** (max_code_bits + 1);
+    var length_counts: [max_code_bits + 1]u16 = @splat(0);
     for (lengths) |l| {
         assert(l <= max_code_bits);
         if (l == 0) continue;
@@ -372,7 +372,7 @@ fn assignCodes(lengths: []const u8, codes: []u16) void {
 
     // next_codes[L] is the first canonical code of length L, matching the
     // reader's buildNextCodes.
-    var next_codes: [max_code_bits + 1]u32 = .{0} ** (max_code_bits + 1);
+    var next_codes: [max_code_bits + 1]u32 = @splat(0);
     var code: u32 = 0;
     var length: usize = 1;
     while (length <= max_code_bits) : (length += 1) {

@@ -633,7 +633,7 @@ fn singleSymbolTable(
     assert(symbol < alphabet_size);
 
     var code_lengths: [huffman.green_alphabet_size_max]u8 =
-        .{0} ** huffman.green_alphabet_size_max;
+        @splat(0);
     code_lengths[symbol] = 1;
 
     return huffman.SymbolTable.build(entries, code_lengths[0..alphabet_size]);
@@ -649,7 +649,7 @@ fn twoSymbolTable(
     assert(symbol1 < alphabet_size);
 
     var code_lengths: [huffman.green_alphabet_size_max]u8 =
-        .{0} ** huffman.green_alphabet_size_max;
+        @splat(0);
     code_lengths[symbol0] = 1;
     code_lengths[symbol1] = 1;
 
@@ -668,7 +668,7 @@ fn threeSymbolTable(
     assert(symbol2 < alphabet_size);
 
     var code_lengths: [huffman.green_alphabet_size_max]u8 =
-        .{0} ** huffman.green_alphabet_size_max;
+        @splat(0);
     code_lengths[symbol0] = 1;
     code_lengths[symbol1] = 2;
     code_lengths[symbol2] = 2;

@@ -959,7 +959,7 @@ test "implicit skip is reported when every block decodes empty" {
     // Empty first=1 luma blocks end at position 1 (the immediate EOB is
     // read at the first coded position) with no stored coefficients.
     for (coefficients.luma) |block| {
-        try std.testing.expectEqual([_]i16{0} ** coefficient_count, block.coefficients);
+        try std.testing.expectEqual(@as([coefficient_count]i16, @splat(0)), block.coefficients);
         try std.testing.expectEqual(@as(u8, 1), block.last_position);
     }
     try std.testing.expectEqual(@as(u8, 0), coefficients.y2.last_position);

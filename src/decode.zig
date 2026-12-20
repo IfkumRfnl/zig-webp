@@ -1378,7 +1378,7 @@ test "decodeStaticInto honors stride and leaves padding untouched" {
     try decodeStaticInto(std.testing.allocator, encoded, dest, .{});
 
     const row = [_]u8{ 1, 2, 3, 4, 1, 2, 3, 4 };
-    const padding = [_]u8{0xaa} ** 8;
+    const padding = @as([8]u8, @splat(0xaa));
     try std.testing.expectEqualSlices(u8, &row, dest_pixels[0..8]);
     try std.testing.expectEqualSlices(u8, &padding, dest_pixels[8..16]);
     try std.testing.expectEqualSlices(u8, &row, dest_pixels[16..24]);

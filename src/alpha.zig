@@ -51,16 +51,16 @@ pub fn parseHeader(payload: []const u8) errors.Error!Header {
     const preprocessing: u2 = @truncate(bits >> 4);
     const reserved: u2 = @truncate(bits >> 6);
 
-    if (compression > @intFromEnum(Compression.lossless)) return error.InvalidAlphaChunk;
-    if (preprocessing > @intFromEnum(Preprocessing.quantized_levels)) {
+    if (compression > @backingInt(Compression.lossless)) return error.InvalidAlphaChunk;
+    if (preprocessing > @backingInt(Preprocessing.quantized_levels)) {
         return error.InvalidAlphaChunk;
     }
     if (reserved != 0) return error.InvalidAlphaChunk;
 
     return .{
-        .compression = @enumFromInt(compression),
-        .filter = @enumFromInt(filter),
-        .preprocessing = @enumFromInt(preprocessing),
+        .compression = @fromBackingInt(@intCast(compression)),
+        .filter = @fromBackingInt(@intCast(filter)),
+        .preprocessing = @fromBackingInt(@intCast(preprocessing)),
     };
 }
 
@@ -582,9 +582,9 @@ fn encodeHeaderByte(
     filter: Filter,
     preprocessing: Preprocessing,
 ) u8 {
-    return @as(u8, @intFromEnum(compression)) |
-        (@as(u8, @intFromEnum(filter)) << 2) |
-        (@as(u8, @intFromEnum(preprocessing)) << 4);
+    return @as(u8, @backingInt(compression)) |
+        (@as(u8, @backingInt(filter)) << 2) |
+        (@as(u8, @backingInt(preprocessing)) << 4);
 }
 
 /// Compresses a filtered alpha plane as a headerless VP8L image stream whose
@@ -933,8 +933,8 @@ fn makeConstantLosslessAlpha(
     filter: Filter,
     green: u8,
 ) errors.Error![]const u8 {
-    out[0] = @as(u8, @intFromEnum(Compression.lossless)) |
-        (@as(u8, @intFromEnum(filter)) << 2);
+    out[0] = @as(u8, @backingInt(Compression.lossless)) |
+        (@as(u8, @backingInt(filter)) << 2);
 
     var writer = bit_writer.BitWriter.init(out[header_size..]);
     try writer.writeBit(0);
@@ -961,7 +961,7 @@ test "fuzz alpha plane decode" {
     const testing_fuzz = @import("testing/fuzz.zig");
 
     // A valid seed: uncompressed, unfiltered header byte plus an 8x8 plane.
-    const plane_payload = [_]u8{0} ++ [_]u8{0x80} ** 64;
+    const plane_payload = [_]u8{0} ++ @as([64]u8, @splat(0x80));
     var seed_buffer: [plane_payload.len + testing_fuzz.slice_length_prefix_size]u8 = undefined;
     const seed = testing_fuzz.sliceCorpusEntry(&seed_buffer, &plane_payload);
 
@@ -972,7 +972,7 @@ test "bounded mutation exploration of alpha plane decode" {
     const testing_fuzz = @import("testing/fuzz.zig");
 
     // A valid seed: uncompressed, unfiltered header byte plus an 8x8 plane.
-    const plane_payload = [_]u8{0} ++ [_]u8{0x80} ** 64;
+    const plane_payload = [_]u8{0} ++ @as([64]u8, @splat(0x80));
 
     try testing_fuzz.runMutations(fuzzDecodePlaneOne, &plane_payload, .{ .prng_seed = 0x11d_0003 });
 }

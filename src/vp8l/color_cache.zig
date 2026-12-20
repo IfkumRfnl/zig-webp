@@ -13,7 +13,7 @@ pub const entries_max = huffman.color_cache_size_max;
 pub const Cache = struct {
     bits: u4 = 0,
     size: u16 = 0,
-    entries: [entries_max]pixel.Pixel = .{0} ** entries_max,
+    entries: [entries_max]pixel.Pixel = @splat(0),
 
     pub fn init(self: *Cache, bits: u4) errors.Error!void {
         if (bits == 0) return error.InvalidVP8LImageData;

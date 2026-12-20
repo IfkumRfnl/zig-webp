@@ -166,9 +166,7 @@ pub fn build(b: *std.Build) void {
         if (tool.cwd_repo_root) {
             run.setCwd(b.path("."));
         }
-        if (b.args) |args| {
-            run.addArgs(args);
-        }
+        run.addPassthruArgs();
         const step = b.step(tool.step, tool.description);
         step.dependOn(&run.step);
 
@@ -250,7 +248,7 @@ pub fn build(b: *std.Build) void {
     const webp_wasm_wasi_module = b.createModule(.{
         .root_source_file = b.path("src/root.zig"),
         .target = wasm_wasi_target,
-        .optimize = .ReleaseSmall,
+        .optimize = .small,
         .link_libc = false,
     });
     const webp_wasm_wasi_library = b.addLibrary(.{
@@ -266,7 +264,7 @@ pub fn build(b: *std.Build) void {
     const webp_wasm_freestanding_module = b.createModule(.{
         .root_source_file = b.path("src/root.zig"),
         .target = wasm_freestanding_target,
-        .optimize = .ReleaseSmall,
+        .optimize = .small,
         .link_libc = false,
     });
     const webp_wasm_freestanding_library = b.addLibrary(.{
@@ -284,7 +282,7 @@ pub fn build(b: *std.Build) void {
     wasm_check_step.dependOn(&webp_wasm_freestanding_library.step);
     wasm_check_step.dependOn(&webp_wasm_wasi_tests.step);
 
-    const fmt_check = b.addFmt(.{ .paths = &.{"."}, .check = true });
+    const fmt_check = b.addFmt(.{ .paths = b.pathList(&.{"."}), .check = true });
     const ci_step = b.step("ci", "Run the full CI gate set: fmt check, compile, tests");
     ci_step.dependOn(&fmt_check.step);
     ci_step.dependOn(check_step);

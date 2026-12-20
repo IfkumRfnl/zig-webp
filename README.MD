@@ -1,7 +1,7 @@
 # zig-webp
 
 `zig-webp` is a zero-dependency, Zig-only WebP implementation targeting Zig
-0.16.0.
+0.17.1.
 
 Version `1.0.1` (Tier-1 public API frozen and semver-governed). See
 [`CHANGELOG.MD`](CHANGELOG.MD) for the release scope and

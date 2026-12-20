@@ -494,7 +494,7 @@ fn topRightPixels(context: ReconstructContext) [4]u8 {
 fn reconstructFullLuma(scratch: *Scratch, context: ReconstructContext) void {
     assert(context.macroblock.luma_mode != .subblocks);
     // The 16x16 modes coincide with the chroma mode values (RFC order).
-    const mode: modes.ChromaMode = @enumFromInt(@intFromEnum(context.macroblock.luma_mode));
+    const mode: modes.ChromaMode = @fromBackingInt(@intCast(@backingInt(context.macroblock.luma_mode)));
 
     var above: [macroblock_size]u8 = undefined;
     var left: [macroblock_size]u8 = undefined;

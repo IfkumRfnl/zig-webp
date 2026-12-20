@@ -948,7 +948,7 @@ test "a flat plane is unchanged by every kernel" {
     doFilter2(&plane, 8, 1);
     doFilter4(&plane, 8, 1);
     doFilter6(&plane, 8, 1);
-    try testing.expectEqual([_]u8{128} ** 16, plane);
+    try testing.expectEqual(@as([16]u8, @splat(128)), plane);
 }
 
 test "doFilter2 smooths a single step edge symmetrically" {

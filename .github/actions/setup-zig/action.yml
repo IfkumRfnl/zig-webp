@@ -19,7 +19,7 @@ description: "Install a pinned Zig toolchain directly from ziglang.org, verified
 
 inputs:
   version:
-    description: 'Zig version to install (e.g. "0.16.0" or "master").'
+    description: 'Zig version to install (e.g. "0.17.1" or "master").'
     required: true
 
 runs:

@@ -4,7 +4,7 @@ Status log for the roadmap in `PLAN.MD`. `PLAN.MD` stays forward-looking
 (scope, ordering, acceptance gates); completed scope, dated oracle results,
 and the current position are recorded here.
 
-Last updated: 2026-09-08
+Last updated: 2026-09-12
 
 ## Current Position
 
@@ -60,9 +60,10 @@ limits/malicious-input matrix, allocation-failure injection for public decode an
 encode entry points, encode fuzz smoke targets, and deterministic bounded
 mutation exploration are all merged. A review follow-up also closed real
 allocation-budget enforcement gaps in VP8 lossy frame reconstruction and
-VP8L-compressed `ALPH` decode. Coverage-guided `zig build test --fuzz` remains
-blocked by the Zig 0.16.0 test-runner instrumentation bug. The weekly Zig
-master canary was removed on 2026-09-12; CI targets supported Zig 0.16.0.
+VP8L-compressed `ALPH` decode. Coverage-guided `zig build test --fuzz` was
+blocked by the Zig 0.16.0 test-runner instrumentation bug; it compiles and runs
+again on Zig 0.17.1 (`zig build test --fuzz=1` verified 2026-09-12). The weekly
+Zig master canary was removed on 2026-09-12; CI targets supported Zig 0.17.1.
 
 Step 12's remaining stabilization work is done. A 2026-07-08 audit of the
 Tier-1 surface walked all 16 stable entry points and every contract-listed
@@ -90,7 +91,7 @@ implementation acceptance gates). No threading code ships yet.
 ## Cross-Cutting Practices
 
 CI runs on every pull request and push to main
-(`.github/workflows/ci.yml`) as four jobs on Zig 0.16.0: `test`
+(`.github/workflows/ci.yml`) as four jobs on Zig 0.17.1: `test`
 (ubuntu-latest: `zig fmt --check .`, `zig build check`, `zig build test`),
 `big-endian` (ubuntu-latest:
 `zig build test -Dtest-shards=4 -Dtarget=powerpc64-linux
@@ -144,14 +145,27 @@ runs under plain `zig build test` as a corpus + empty-input smoke pass with leak
 detection. Public targets also run deterministic bounded mutation exploration
 through `testing.fuzz.runMutations`, using fixed seeds and stack-only scratch so
 failures are reproducible and CI-stable. Coverage-guided runs via
-`zig build test --fuzz` are still blocked by an upstream Zig 0.16.0 bug: the
-bundled `lib/compiler/test_runner.zig` fails to compile under fuzz
-instrumentation (`*builtin.StackTrace` vs `*debug.StackTrace` mismatch). Revisit
-when the toolchain updates.
+`zig build test --fuzz` are unblocked on Zig 0.17.1: the bundled
+`lib/compiler/test_runner.zig` now compiles and runs under fuzz instrumentation
+(the Zig 0.16.0 `*builtin.StackTrace` vs `*debug.StackTrace` mismatch is gone;
+verified with `zig build test --fuzz=1` on 2026-09-12).
 
 Future decode-speed ratios vs libwebp should be recorded against `decode_int_ms` (dwebp's internal decode time via `-v`), which removes the recorded PAM-formatting caveat from the 10a baseline rows.
 
 ## Recently Completed
+
+### 2026-09-12 — Zig 0.17.1 toolchain update
+
+Updated the package and CI to Zig 0.17.1 (`minimum_zig_version = "0.17.1"`).
+Build wiring now uses `Step.Run.addPassthruArgs` and `Build.pathList`;
+source migrations cover `@splat` array repeats, enum `field_names` reflection,
+and `@backingInt`/`@fromBackingInt` conversions. `tools/shard_test_runner.zig`
+was re-synced to the 0.17.1 default-runner allocator and leak semantics.
+
+Verified on Zig 0.17.1: `zig fmt --check .`, `zig build ci`,
+`zig build wasm-check`, `zig build test -Dtest-shards=4`,
+`zig build -Doptimize=ReleaseFast check`, default `zig build`, and
+`zig build test --fuzz=1` (fuzz instrumentation compiles and runs).
 
 ### 2026-09-08 — Animation oracle frame-sequence completeness
 
@@ -996,8 +1010,9 @@ local wall time further to **215s (~3m35s)** for
 -Doptimize=ReleaseSafe -fqemu` (exit 0; four `ran 116 of 464` lines sum to
 464; zero failed/leaked).
 
-Delivered: `tools/shard_test_runner.zig` (mirrors Zig 0.16.0 default-runner
-terminal + non-fuzz `fuzz` path), `-Dtest-shards` wiring in `build.zig`
+Delivered: `tools/shard_test_runner.zig` (mirrors the Zig 0.16.0
+default-runner terminal + non-fuzz `fuzz` path; re-synced to Zig 0.17.1 on
+2026-09-12), `-Dtest-shards` wiring in `build.zig`
 (default path and `zig build ci` stay unsharded/default-runner), CI job +
 docs updated. Native probes: fail/leak/misconfig all exit 1; `zig build ci`
 exit 0. PR #97's `Big-endian tests (powerpc64, QEMU)` job passed in **3m9s**

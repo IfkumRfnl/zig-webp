@@ -1045,7 +1045,7 @@ test "reconChromaAt matches the decoder fancy chroma upsampler" {
     const height = 5;
     const chroma_width = (width + 1) / 2; // 3
     const chroma_height = (height + 1) / 2; // 3
-    const luma = [_]u8{128} ** (width * height);
+    const luma = @as([(width * height)]u8, @splat(128));
     // A varied chroma grid so every diamond weight is exercised.
     const chroma_u = [_]u8{ 20, 60, 120, 70, 130, 200, 30, 90, 150 };
     const chroma_v = [_]u8{ 200, 140, 80, 150, 90, 30, 120, 60, 10 };
